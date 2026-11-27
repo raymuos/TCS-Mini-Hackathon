@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QSR Order Rush Predictor</title>
+<style>
+  :root {
+    --bg:#f4f6f9; --card:#fff; --ink:#1b2430; --muted:#6b7686; --line:#e3e8ef;
+    --brand:#e8590c; --brand-d:#c2410c; --green:#15803d; --green-bg:#dcfce7;
+    --amber:#b45309; --amber-bg:#fef3c7; --red:#b91c1c; --red-bg:#fee2e2; --blue:#1d4ed8; --blue-bg:#dbeafe;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#1b2430; color:#fff; padding:14px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:18px; letter-spacing:.2px; }
+  header h1 span { color:#ffa94d; }
+  header .sub { color:#9fb0c4; font-size:12px; }
+  header .spacer { flex:1; }
+  main { max-width:1280px; margin:0 auto; padding:18px 20px 60px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:0 1px 2px rgba(16,24,40,.04); }
+  .card h2 { margin:0 0 10px; font-size:15px; }
+  .card h2 small { color:var(--muted); font-weight:400; margin-left:6px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .row + .row { margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  label.f { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; }
+  input, select, button { font:inherit; }
+  input[type=password], input[type=text], select { padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; min-width:150px; color:var(--ink); }
+  button { cursor:pointer; border:1px solid #cbd5e1; background:#fff; padding:8px 14px; border-radius:8px; font-weight:600; color:var(--ink); }
+  button:hover { background:#f1f5f9; }
+  button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  button.primary:hover { background:var(--brand-d); }
+  button:disabled { opacity:.55; cursor:progress; }
+  .file { position:relative; }
+  .file input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+  .file .btn { display:inline-block; padding:8px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; font-weight:600; font-size:13px; text-transform:none; letter-spacing:0; color:var(--ink); }
+  .file.ok .btn { border-color:#86efac; background:var(--green-bg); color:var(--green); }
+  .status { font-size:12px; color:var(--muted); align-self:center; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+  .pill.green,.pill.Low { background:var(--blue-bg); color:var(--blue); }
+  .pill.Normal { background:var(--green-bg); color:var(--green); }
+  .pill.High { background:var(--red-bg); color:var(--red); }
+  .pill.Medium { background:var(--amber-bg); color:var(--amber); }
+  .r-Low { background:var(--green-bg); color:var(--green); } .r-Medium { background:var(--amber-bg); color:var(--amber); } .r-High { background:var(--red-bg); color:var(--red); }
+  .mode { font-size:12px; padding:4px 10px; border-radius:999px; background:#334155; color:#e2e8f0; font-weight:600; }
+  .mode.ai { background:#166534; color:#dcfce7; }
+  .mode.off { background:#92400e; color:#fef3c7; }
+  .banner { border-radius:12px; padding:14px 18px; display:flex; gap:12px; align-items:center; font-weight:600; border:1px solid; }
+  .banner .ic { font-size:22px; }
+  .banner.red { background:var(--red-bg); color:var(--red); border-color:#fca5a5; }
+  .banner.amber { background:var(--amber-bg); color:var(--amber); border-color:#fcd34d; }
+  .banner.green { background:var(--green-bg); color:var(--green); border-color:#86efac; }
+  .banner.idle { background:#eef2f7; color:var(--muted); border-color:var(--line); font-weight:500; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .kpi .l { font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); }
+  .kpi .v { font-size:26px; font-weight:800; margin-top:4px; line-height:1.15; }
+  .kpi .v.sm { font-size:17px; }
+  .kpi .s { font-size:12px; color:var(--muted); margin-top:2px; }
+  .cols { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(0,1fr); gap:16px; }
+  @media (max-width:1100px) { .cols { grid-template-columns:1fr; } }
+  .tw { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); padding:6px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td { padding:8px; border-bottom:1px solid #eef1f5; vertical-align:middle; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  td .cat { display:block; color:var(--muted); font-size:11px; }
+  td.rec { font-weight:800; font-size:15px; }
+  td.tip { color:#475569; min-width:200px; }
+  td { white-space:nowrap; } td.tip { white-space:normal; }
+  tfoot td { font-weight:700; border-top:2px solid var(--line); border-bottom:0; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:6px; font-size:12px; font-weight:700; }
+  ul.reason { margin:6px 0 0; padding-left:18px; } ul.reason li { margin:5px 0; }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; }
+  .chartbox { position:relative; height:300px; } .chartbox.sm { height:250px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:14px; } @media (max-width:980px){ .two{grid-template-columns:1fr;} }
+  dialog { border:0; border-radius:14px; max-width:720px; width:92%; padding:22px 26px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+  dialog::backdrop { background:rgba(15,23,42,.55); }
+  dialog h3 { margin-top:0; } dialog li { margin:6px 0; }
+  .spin { display:inline-block; width:12px; height:12px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:sp .7s linear infinite; vertical-align:-2px; margin-right:6px; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>QSR Order <span>Rush Predictor</span></h1>
+  <div class="sub">Forecast demand · prep the right quantities · cut waste · avoid sell-outs</div>
+  <div class="spacer"></div>
+  <span id="modeBadge" class="mode">Offline Heuristic Mode</span>
+  <button id="btnAssume" style="background:transparent;color:#fff;border-color:#475569">Assumptions</button>
+</header>
+
+<main>
+  <!-- 1. CONTROL BAR -->
+  <section class="card">
+    <div class="row">
+      <label class="f file" id="f_orders">orders.csv<span class="btn">Upload…</span><input type="file" accept=".csv" data-k="orders"></label>
+      <label class="f file" id="f_prep">menu_preparation.csv<span class="btn">Upload…</span><input type="file" accept=".csv" data-k="prep"></label>
+      <label class="f file" id="f_calendar">calendar.csv<span class="btn">Upload…</span><input type="file" accept=".csv" data-k="calendar"></label>
+      <button id="btnSample" class="primary">Load Sample Dataset</button>
+      <span class="status" id="dataStatus">No data loaded.</span>
+    </div>
+    <div class="row">
+      <label class="f">Gemini API key (optional, free tier)<input type="password" id="apiKey" placeholder="AIza… (stored only in this browser)" autocomplete="off"></label>
+      <label class="f">Model<input type="text" id="modelName" style="min-width:190px"></label>
+      <label class="f">Date<select id="selDate" style="min-width:260px"></select></label>
+      <label class="f">Time period<select id="selSlot"><option>Breakfast</option><option>Lunch</option><option>Evening</option><option selected>Dinner</option></select></label>
+      <label class="f">Event multiplier<select id="selMode"><option value="learned">Learned from Oct data</option><option value="plan">Plan heuristic (+15/20/35/60%)</option></select></label>
+      <label class="f">Prep buffer policy<select id="selPolicy"></select></label>
+      <button id="btnPredict" class="primary" disabled>Predict &amp; Analyze</button>
+    </div>
+  </section>
+
+  <!-- 2. ALERT + KPIs -->
+  <section id="banner" class="banner idle"><span class="ic">•</span><span id="bannerText">Load the data, pick a date and time period, then press “Predict &amp; Analyze”.</span></section>
+  <section class="kpis">
+    <div class="kpi"><div class="l">Predicted total orders</div><div class="v" id="k1">–</div><div class="s" id="k1s"></div></div>
+    <div class="kpi"><div class="l">Demand level</div><div class="v" id="k2">–</div><div class="s" id="k2s"></div></div>
+    <div class="kpi"><div class="l">Active calendar trigger</div><div class="v sm" id="k3">–</div><div class="s" id="k3s"></div></div>
+    <div class="kpi"><div class="l">Top shortage alert item</div><div class="v sm" id="k4">–</div><div class="s" id="k4s"></div></div>
+  </section>
+
+  <!-- 3. OPERATIONS + AI -->
+  <section class="cols">
+    <div class="card">
+      <h2>Recommended prep <small id="prepSub"></small></h2>
+      <div class="tw"><table>
+        <thead><tr><th>Menu item</th><th class="n">Prep time</th><th class="n">Predicted</th><th class="n">Recommended</th><th>Shortage risk</th><th>Wastage risk</th><th>Kitchen tip</th></tr></thead>
+        <tbody id="prepBody"><tr><td colspan="7" style="color:var(--muted)">No prediction yet.</td></tr></tbody>
+        <tfoot id="prepFoot"></tfoot>
+      </table></div>
+    </div>
+    <div style="display:grid;gap:16px;align-content:start">
+      <div class="card">
+        <h2>AI reasoning <small id="aiSrc"></small></h2>
+        <div id="aiBody" style="color:var(--muted)">Reasoning appears here after a prediction.</div>
+        <div class="note" id="aiNote"></div>
+      </div>
+      <div class="card">
+        <h2>High-wastage watchlist <small>historical waste % (Oct, train)</small></h2>
+        <div class="chartbox sm"><canvas id="chWaste"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BACKTEST -->
+  <section class="card">
+    <div class="row" style="align-items:center;margin-top:0;padding-top:0;border:0">
+      <h2 style="margin:0">Backtest &amp; proof of value <small id="btRange"></small></h2>
+      <div style="flex:1"></div>
+      <button id="btnBacktest" class="primary" disabled>Run Full Test-Set Backtest</button>
+    </div>
+    <div class="kpis" id="btKpis" style="margin-top:12px"></div>
+    <div class="two">
+      <div><div class="note" style="margin:0 0 4px">Predicted vs. actual orders for every test slot</div><div class="chartbox"><canvas id="chBt"></canvas></div></div>
+      <div><div class="note" style="margin:0 0 4px">Wastage by item: actual vs. model (units, test set)</div><div class="chartbox"><canvas id="chBtWaste"></canvas></div></div>
+    </div>
+    <div class="note" id="btNote"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h3>Assumptions</h3>
+  <ul>
+    <li><b>Train / test:</b> everything before the last 14 days is history (Oct 1–31); the last 14 days (Nov 1–14) are held out and only used for the backtest.</li>
+    <li><b>Baseline:</b> average orders per item for the same time period and weekend/weekday flag, using <i>non-event</i> training days so festivals don’t inflate it.</li>
+    <li><b>Event uplift:</b> learned from how Oct’s holiday / promotion / local-event days actually performed (ridge regression on log-ratios). The plan’s fixed +15/20/35/60% is available as an alternative and over-predicts on this data.</li>
+    <li><b>Demand level:</b> predicted slot total vs. the average for <i>that time period</i> in training: Low &lt; 0.75×, High &gt; 1.20×.</li>
+    <li><b>Censored demand:</b> units sold can’t exceed units prepared, so when <code>unsold_quantity = 0</code> we treat the item as stock-out-prone: true demand was at least what was sold.</li>
+    <li><b>Perishability:</b> unsold food at the end of a slot is waste and is not carried over.</li>
+    <li><b>Prep buffers:</b> high-wastage items (&gt;20% waste) get the smallest buffer; stock-out-prone items (&gt;30% of slots sold out) or rush slots get the largest. Three policies are selectable.</li>
+    <li><b>Backtest waste</b> = max(0, recommended − sold) vs. actual max(0, prepared − sold). Because sold is capped by prepared, results are conservative on shortages.</li>
+    <li><b>Gen AI:</b> Gemini only receives a compact aggregated JSON (never raw CSVs). It may nudge the multiplier by ±0.10 and writes alerts, tips and reasoning; all quantities are computed in JavaScript. With no key or no network the app runs in Offline Heuristic Mode.</li>
+  </ul>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+
+<script src="vendor/papaparse.min.js"></script>
+<script src="vendor/chart.umd.js"></script>
+<script src="sample-data.js"></script>
+<script src="engine.js"></script>
+<script src="insights.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

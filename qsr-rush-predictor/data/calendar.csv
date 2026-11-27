@@ -1,0 +1,46 @@
+date,day_of_week,is_weekend,is_holiday,festival_name,promotion,local_event
+2026-10-01,Thursday,0,0,None,None,None
+2026-10-02,Friday,0,1,Gandhi Jayanti,None,None
+2026-10-03,Saturday,1,0,None,None,None
+2026-10-04,Sunday,1,0,None,None,None
+2026-10-05,Monday,0,0,None,None,None
+2026-10-06,Tuesday,0,0,None,None,None
+2026-10-07,Wednesday,0,0,None,None,None
+2026-10-08,Thursday,0,0,None,None,None
+2026-10-09,Friday,0,0,None,None,None
+2026-10-10,Saturday,1,0,None,Weekend BOGO,None
+2026-10-11,Sunday,1,0,None,None,None
+2026-10-12,Monday,0,0,None,None,None
+2026-10-13,Tuesday,0,0,None,None,None
+2026-10-14,Wednesday,0,0,None,None,None
+2026-10-15,Thursday,0,0,None,None,None
+2026-10-16,Friday,0,0,None,None,None
+2026-10-17,Saturday,1,0,None,None,None
+2026-10-18,Sunday,1,0,None,None,College Tech Fest
+2026-10-19,Monday,0,0,None,None,None
+2026-10-20,Tuesday,0,1,Dussehra,Festive Combo 20% Off,None
+2026-10-21,Wednesday,0,0,None,None,None
+2026-10-22,Thursday,0,0,None,None,None
+2026-10-23,Friday,0,0,None,None,None
+2026-10-24,Saturday,1,0,None,None,None
+2026-10-25,Sunday,1,0,None,Flash Delivery Deal,Local Cricket Match
+2026-10-26,Monday,0,0,None,None,None
+2026-10-27,Tuesday,0,0,None,None,None
+2026-10-28,Wednesday,0,0,None,None,None
+2026-10-29,Thursday,0,0,None,None,None
+2026-10-30,Friday,0,0,None,None,None
+2026-10-31,Saturday,1,0,None,Payday Special,None
+2026-11-01,Sunday,1,0,None,None,None
+2026-11-02,Monday,0,0,None,None,None
+2026-11-03,Tuesday,0,0,None,None,None
+2026-11-04,Wednesday,0,0,None,Midweek 15% Off,None
+2026-11-05,Thursday,0,0,None,None,None
+2026-11-06,Friday,0,0,None,None,None
+2026-11-07,Saturday,1,0,None,None,None
+2026-11-08,Sunday,1,1,Diwali,Diwali Feast Offer,City Lights Fair
+2026-11-09,Monday,0,1,Govardhan Puja,Festive Combo 20% Off,None
+2026-11-10,Tuesday,0,0,None,None,None
+2026-11-11,Wednesday,0,0,None,None,None
+2026-11-12,Thursday,0,0,None,None,None
+2026-11-13,Friday,0,0,None,None,Music Concert Nearby
+2026-11-14,Saturday,1,0,None,None,None

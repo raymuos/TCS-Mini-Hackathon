@@ -18,6 +18,9 @@ Browser-only app: no backend, no build step, no logins. Open `index.html`.
 
 Gemini may nudge the statistical event multiplier by at most ±0.10 and writes the alert, reasoning and kitchen tips. **All quantities are computed in JavaScript.**
 
+## Architecture
+![alt text](image.png)
+
 ## Using your own CSVs
 Use the upload buttons (same headers as `data/*.csv`). The last 14 calendar days are held out as the test set.
 To change the embedded sample: replace `data/*.csv`, then `node scripts/build-sample-data.js`.
